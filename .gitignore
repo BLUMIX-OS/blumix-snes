@@ -1,0 +1,11 @@
+pvsneslib/
+mesence/
+.cmake-format/
+
+*.sym
+*.obj
+*.sfc
+*.linkfile
+linkfile*
+hdr.asm
+*.symfull
