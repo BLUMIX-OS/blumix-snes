@@ -9,3 +9,4 @@ mesence/
 linkfile*
 hdr.asm
 *.symfull
+.clangd

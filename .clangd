@@ -1,5 +1,0 @@
-CompileFlags:
-  Add:
-    - -std=gnu11
-    - -I../pvsneslib/pvsneslib/include
-    - -I../pvsneslib/devkitsnes/include
