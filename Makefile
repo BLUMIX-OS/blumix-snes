@@ -51,16 +51,30 @@ endif
 export PVSNESLIB_HOME
 
 export ROMNAME := blumix
+
 export ROMTITLE := BLUMIX TERMINAL
+export CARTRIDGETYPE := 01
+export ROMSIZE := 08
+export ROMBANKS := 08
+export SRAMSIZE := 00
+export COUNTRY := 10
+export LICENSEECODE := 00
+export VERSION := 00
 include $(PVSNESLIB_HOME)/devkitsnes/snes_rules
 
 all: buildActual
 buildActual: $(OBJS) $(ROMNAME).sfc
 
-run: all
+run-headless: all
 	@if [ ! -x "$(MESENCE_DIR)/Mesen" ]; then echo "MesenCE not found. Run 'make setup-mesence'" >&2; exit 1; fi
 	@echo "Running headless. Press Ctrl+C to stop."
-	@"$(MESENCE_DIR)/Mesen" --testRunner --enableStdout --timeout=$(MESENCE_TEST_TIMEOUT) scripts/main.lua "$(ROMNAME).sfc"
+	@"$(MESENCE_DIR)/Mesen" --testRunner --enableStdout --timeout=$(MESENCE_TEST_TIMEOUT) scripts/run/run.lua "$(ROMNAME).sfc"
+
+run: all
+	@if [ ! -x "$(MESENCE_DIR)/Mesen" ]; then echo "MesenCE not found. Run 'make setup-mesence'" >&2; exit 1; fi
+	@echo "Running window-mode. Press Ctrl+C to stop."
+	@"$(MESENCE_DIR)/Mesen" "$(ROMNAME).sfc"
+
 endif
 
 clean: cleanBuildRes cleanRom cleanLogs

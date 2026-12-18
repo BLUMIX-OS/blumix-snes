@@ -10,3 +10,4 @@ linkfile*
 hdr.asm
 *.symfull
 .clangd
+*.ps
