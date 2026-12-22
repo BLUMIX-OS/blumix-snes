@@ -1,0 +1,3 @@
+[submodule "libterminal"]
+	path = libterminal
+	url = https://github.com/BLUMIX-OS/blumix-libterminal
