@@ -50,8 +50,9 @@ $(error PVSnesLib not found. Run 'make setup-pvsneslib' or set PVSNESLIB_HOME)
 endif
 export PVSNESLIB_HOME
 
-export ROMNAME := blumix
+CFLAGS += -Ilibterminal
 
+export ROMNAME := blumix
 export ROMTITLE := BLUMIX TERMINAL
 export CARTRIDGETYPE := 01
 export ROMSIZE := 08

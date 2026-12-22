@@ -1,25 +1,67 @@
+Blumix SNES
+===========
 
-Blumix Terminal is a terminal client for BLUMIX OS.
-Its developed using pvsneslib, an awesome library for developing SNES applications in C/asm.
+Project concept
+---------------
 
-Pvsneslib already handles the console initialization, console definitions, hdr, rom mapping, direct page,
-and many other low-level required definitions, avoiding unnecessary complications in this abstraction.
+Blumix is a pseudo-kernel for BLUMIX OS, implemented as a SNES application. A
+pseudo-kernel provides a defined subset of kernel-like functionality, rather
+than all the services and capabilities of a complete operating-system kernel.
+Blumix defines the services that are accessible to the server. Some drivers are
+implemented locally, and applications can run locally on the SNES.
 
-The whole terminal works in an abstract ring 3 mode, for a multikernel management. 
+The SNES has no memory-management unit (MMU). Blumix therefore cannot provide
+hardware-enforced memory protection or process isolation as a full kernel
+typically would. Any kernel-like interfaces and local application execution
+are bounded by the hardware and the functionality implemented in this project.
 
-Up to now, its just a template, that executes a console debug message and wait for nothing.
+Implementation
+--------------
 
-In scripts folder there are some Lua scripts that easify debugging and testing in headless mode, for a possible future CI/CD,
-that requires a headless mode, and for simple tests, within MesenCE.
+The application is written in C and assembly using pvsneslib. The library
+provides SNES-specific low-level support, including console initialization,
+header definitions, ROM mapping, and direct-page setup.
 
-The makefile manages the whole build, lint and execution systems.
+The project is under development. The terminal currently serves as an
+application template and its behavior may be limited to a console debug message.
+Lua scripts in `scripts/` support debugging and headless testing with MesenCE.
+The Makefile manages setup, building, formatting, and running the application.
 
-To run a LSP server refers to .clangd.example to load pvsneslib libraries locally, remember to update your absolute path accordingly.
+Getting the source
+------------------
 
-When executing make setup, it automatically downloads pvsneslib and mesence locally (linux version only), if you want to run
-on other operational systems, use docker (or wsl in windows), otherwise you will have to setup it manually.
+Clone with the repository's submodules initialized:
 
-This is a simple doc, open for improvements, just to give an overview of the actual state of the project, any doubts, open an issue or contact us via email.
+    git clone --recurse-submodules https://github.com/BLUMIX-OS/blumix-snes.git
+    cd blumix-snes
 
-Contribuitors are welcome, be free to contact us and to improve blumix!
+The `libterminal` submodule is required. For an existing clone without its
+submodules, run:
+
+    git submodule update --init --recursive
+
+Build and run
+-------------
+
+On Linux, install pvsneslib and MesenCE into the repository with:
+
+    make setup
+
+Build and run the application:
+
+    make
+    make run
+
+For headless execution with MesenCE's test runner, use `make run-headless`.
+The automated setup supports Linux only. On other operating systems, install
+the dependencies manually or use a Linux environment such as WSL or Docker.
+
+To configure clangd, refer to `.clangd.example` and update its paths to match
+your local pvsneslib installation.
+
+Contributions and questions
+---------------------------
+
+Contributions and documentation improvements are welcome. Open an issue for
+questions or proposed changes.
 

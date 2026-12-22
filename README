@@ -1,4 +1,43 @@
-blumix SNES
-============
+Blumix SNES
+===========
 
-blumix SNES is a lightweight dumb terminal for Bluemix OS, designed to provide a simple interface for interacting with the operating system without performing local processing.
+Blumix is a pseudo-kernel for BLUMIX OS, implemented as a SNES application.
+A pseudo-kernel provides a defined set of kernel-like services without
+implementing all the functionality of a complete kernel. Blumix defines the
+services that are accessible to the server, while some drivers are implemented
+locally and applications can run locally on the SNES.
+
+The SNES does not have a memory-management unit (MMU), so Blumix cannot provide
+the memory protection and process isolation associated with a full kernel.
+Kernel-like interfaces and application execution are therefore limited to what
+the platform and this implementation support.
+
+Repository setup
+----------------
+
+Clone this repository and initialize its submodules in one step:
+
+    git clone --recurse-submodules https://github.com/BLUMIX-OS/blumix-snes.git
+    cd blumix-snes
+
+The `libterminal` submodule is required. If you have already cloned the
+repository without submodules, initialize them with:
+
+    git submodule update --init --recursive
+
+Build and run
+-------------
+
+The project uses pvsneslib to build the SNES application and MesenCE to run it.
+On Linux, `make setup` downloads these tools into the repository. Then:
+
+    make
+    make run
+
+`make run-headless` runs the application with MesenCE's test runner. The setup
+target supports Linux only; on other operating systems, install the build and
+emulator dependencies manually or use an appropriate Linux environment such as
+WSL or Docker.
+
+See [docs/docs.txt](docs/docs.txt) for more about the project and its
+development setup.
