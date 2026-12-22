@@ -11,3 +11,4 @@ hdr.asm
 *.symfull
 .clangd
 *.ps
+.vscode
