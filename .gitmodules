@@ -1,3 +1,6 @@
 [submodule "libterminal"]
-	path = libterminal
+	path = libs/terminal/include
+	url = https://github.com/BLUMIX-OS/blumix-libterminal
+[submodule "libs/terminal/include"]
+	path = libs/terminal/include
 	url = https://github.com/BLUMIX-OS/blumix-libterminal
