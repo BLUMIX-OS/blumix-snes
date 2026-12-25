@@ -1,6 +1,6 @@
-
+---
 name: Feature Request
-description: Suggest a new feature or improvement for the operating system.
+description: Suggest a new feature or improvement for the Blumix SNES pseudo-kernel.
 title: "[FEATURE]: "
 labels:
   - enhancement
@@ -8,14 +8,15 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for suggesting a new feature!
-        Please provide as much detail as possible.
+        Thanks for suggesting an improvement! Blumix SNES is a cooperative,
+        session-based pseudo-kernel/App framework for PVSnesLib on SNES. Keep
+        SNES hardware constraints and the lack of MMU/process isolation in mind.
 
   - type: textarea
     id: feature_description
     attributes:
       label: Feature Description
-      description: Describe the feature you would like to see.
+      description: Describe the feature or improvement you would like to see.
       placeholder: Explain your idea...
     validations:
       required: true
@@ -24,8 +25,8 @@ body:
     id: problem
     attributes:
       label: Problem or Motivation
-      description: What problem would this feature solve?
-      placeholder: Is your feature request related to a problem?
+      description: What problem in a distro, App, library, build, or workflow would this solve?
+      placeholder: Is your request related to a specific limitation or use case?
     validations:
       required: true
 
@@ -33,8 +34,8 @@ body:
     id: proposed_solution
     attributes:
       label: Proposed Solution
-      description: How would you like this feature to work?
-      placeholder: Describe your proposed implementation...
+      description: How should it work in the Blumix model (kernel, sessions, Apps, signals, build rules, examples, docs)?
+      placeholder: Describe the expected API, behavior, or workflow...
     validations:
       required: true
 
@@ -42,7 +43,7 @@ body:
     id: alternatives
     attributes:
       label: Alternatives Considered
-      description: Have you considered any alternative solutions?
+      description: Have you considered workarounds or alternative designs?
     validations:
       required: false
 
@@ -50,27 +51,35 @@ body:
     id: category
     attributes:
       label: Feature Category
-      description: Which part of the operating system would this affect?
+      description: Which part of Blumix SNES would this affect?
       options:
-        - Kernel
-        - User Interface
-        - File System
-        - Networking
-        - Drivers
-        - Security
-        - Performance
-        - Package Manager
-        - System Utilities
-        - Bootloader
+        - Kernel scheduler / frame loop
+        - Sessions / manifest composition
+        - Signals / IPC / triggers / scanlines
+        - Runtime API / assets
+        - Libraries / Apps
+        - Build / PVSnesLib integration
+        - Example distros
+        - Headless testing / MesenCE tooling
+        - Documentation
+        - CI / release tooling
         - Other
     validations:
       required: true
 
   - type: textarea
+    id: implementation_notes
+    attributes:
+      label: SNES / Kernel Considerations
+      description: Mention ROM/RAM budget, WRAM impact, 816-tcc/816-opt compatibility, WLA sections, scanline/IRQ behavior, or compatibility with existing Apps.
+    validations:
+      required: false
+
+  - type: textarea
     id: additional_context
     attributes:
       label: Additional Context
-      description: Add screenshots, mockups, examples, or other relevant information.
+      description: Add mockups, code snippets, references, or other relevant information.
     validations:
       required: false
 
@@ -81,7 +90,7 @@ body:
       options:
         - label: I have searched for existing feature requests.
           required: true
-        - label: This feature would benefit the operating system.
+        - label: This fits the cooperative pseudo-kernel/App model rather than a multitasking protected OS.
           required: true
-        - label: I have provided a clear description of my suggestion.
+        - label: I have provided a clear description of the suggestion.
           required: true

@@ -1,13 +1,16 @@
 CompileFlags:
   Add:
-    - -I/path/to/workspace/pvsneslib/pvsneslib/include
-    - -I/path/to/workspace/pvsneslib/devkitsnes/include
-    - -I/path/to/workspace/libterminal
-    - -std=gnu11
+    - -Ipvsneslib/pvsneslib/include
+    - -Ipvsneslib/devkitsnes/include
+    - -Ikernel/include
+    - -Ilibs/foo/include
+    - -Ilibs/terminal/include
+    - -Iexamples/foo-distro/src
+    - -std=gnu90
 
 ---
 If:
-  PathMatch: .*\.h
+  PathMatch: .*\.h$
 CompileFlags:
   Add: [-xc-header]
 

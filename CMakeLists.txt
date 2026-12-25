@@ -7,12 +7,18 @@ if(NOT CLANG_FORMAT_EXECUTABLE)
 endif()
 
 file(GLOB_RECURSE FORMAT_FILES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/kernel/*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/kernel/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/libs/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/examples/*/src/*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/examples/*/src/*.h"
 )
 
+list(FILTER FORMAT_FILES EXCLUDE REGEX "/libs/terminal/include/")
+
 if(NOT FORMAT_FILES)
-    message(FATAL_ERROR "No C source or header files found under src/")
+    message(FATAL_ERROR "No C source or header files found in kernel/, libs/, or examples/")
 endif()
 
 add_custom_target(clang-format

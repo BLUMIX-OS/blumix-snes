@@ -1,43 +1,94 @@
-Blumix SNES
-===========
+# Blumix SNES Kernel
 
-Blumix is a pseudo-kernel for BLUMIX OS, implemented as a SNES application.
-A pseudo-kernel provides a defined set of kernel-like services without
-implementing all the functionality of a complete kernel. Blumix defines the
-services that are accessible to the server, while some drivers are implemented
-locally and applications can run locally on the SNES.
+Blumix is a small cooperative, session-based SNES kernel/micro-framework written
+in C for PVSnesLib. The precompiled `kernel.obj` owns `main()` and the frame
+loop. A distro exports a ROM-resident `BmxSystemManifest` describing its
+sessions and Apps instead of defining `main()` itself. Drivers, UI modules, and
+libraries under `libs/` are Apps.
 
-The SNES does not have a memory-management unit (MMU), so Blumix cannot provide
-the memory protection and process isolation associated with a full kernel.
-Kernel-like interfaces and application execution are therefore limited to what
-the platform and this implementation support.
+The SNES has no MMU, so Blumix cannot provide hardware-enforced memory
+protection or process isolation.
 
-Repository setup
-----------------
+## Quick start
 
-Clone this repository and initialize its submodules in one step:
+Clone the repository with submodules and install GNU Make, CMake, and
+`clang-format`. On Linux, `make setup` downloads PVSnesLib 4.8.0 and MesenCE
+2.2.1 into the repository:
 
-    git clone --recurse-submodules https://github.com/BLUMIX-OS/blumix-snes.git
-    cd blumix-snes
+```sh
+git clone --recurse-submodules https://github.com/BLUMIX-OS/blumix-snes.git
+cd blumix-snes
+make setup
+make
+```
 
-The `libterminal` submodule is required. If you have already cloned the
-repository without submodules, initialize them with:
+On other platforms, install PVSnesLib manually and point `PVSNESLIB_HOME` at
+its root. `make` builds all discovered examples (`examples/*/Makefile`),
+producing each example's ROM along with its `bin/kernel.obj` and
+`bin/libs/<name>.obj` objects.
 
-    git submodule update --init --recursive
+## Examples and running
 
-Build and run
--------------
+`examples/console-headless-message/` is a portable standalone example that
+selects the `console_drv` library with `LIBS := console_drv` and emits a
+console debug message in headless mode. It is a structural reference, not a
+production-ready distro.
 
-The project uses pvsneslib to build the SNES application and MesenCE to run it.
-On Linux, `make setup` downloads these tools into the repository. Then:
+From the repository root, build and run it interactively in MesenCE:
 
-    make
-    make run
+```sh
+make run_console-headless-message
+```
 
-`make run-headless` runs the application with MesenCE's test runner. The setup
-target supports Linux only; on other operating systems, install the build and
-emulator dependencies manually or use an appropriate Linux environment such as
-WSL or Docker.
+Or build and run it headlessly through the MesenCE test runner and
+`scripts/headless.lua`:
 
-See [docs/docs.txt](docs/docs.txt) for more about the project and its
-development setup.
+```sh
+make run-headless_console-headless-message
+```
+
+Run targets forward `BLUMIX_HOME`, `PVSNESLIB_HOME`, `PVSNESLIB_DEBUG`,
+`HIROM`, `FASTROM`, `MESEN`, and `MESENCE_TEST_TIMEOUT` to the example build.
+Set `MESEN` to the MesenCE executable path if it is not at `mesence/Mesen`.
+
+## Creating a distro
+
+Use `examples/console-headless-message/` as a starter project. Its Makefile
+sets the ROM options, `SRC`, and `LIBS`, then includes
+`$(BLUMIX_HOME)/devkitblumix/snes_rules.mk`. Builtin example Makefiles have no
+repository-relative defaults for `BLUMIX_HOME` or `PVSNESLIB_HOME`, so a copied
+example builds standalone when `BLUMIX_HOME` is set explicitly and either
+`PVSNESLIB_HOME` is set or PVSnesLib is present under `BLUMIX_HOME/pvsneslib`.
+`SRC` defaults to `src`.
+
+Distro source exports a `BmxSystemManifest` by ending with
+`#include <kernel_end.h>` and must not define `main()`. Apps use
+`#define APP NAME`, include `<kernel.h>` and a shared `distro_signals.h`,
+define lifecycle hooks and triggers, and end with `#include <kernel_end.h>`.
+Their headers export descriptors with `bmx_app_extern(NAME)` so the manifest
+can mount them with `bmx_app_ref(NAME)`. Libraries under `libs/` follow the
+same App structure and are selected with `LIBS`.
+
+The `console_drv` library wraps PVSnesLib's `consoleNocashMessage()` with a
+bounded formatter and exposes `console_drv_write()` and
+`console_drv_printf()`. `libs/terminal` does not yet have a compiled
+implementation.
+
+## Documentation
+
+See [docs/README.md](docs/README.md) for the documentation index:
+
+- [Architecture](docs/architecture.md) — kernel, scheduler, signals, deferred
+  calls, triggers, scanlines, runtime API, and assets
+- [Sessions](docs/sessions.md) — application entry point, registering multiple
+  Apps and sessions, switching sessions, and the example walkthrough
+- [Signals](docs/signals.md) — internal IPC between Apps, signal bus API,
+  triggers, and conditional scanlines
+- [Apps](docs/apps.md) — App structure, headers, lifecycle hooks, triggers,
+  scanlines, and distro composition
+- [Build](docs/build.md) — distro Makefiles, portable examples, libraries,
+  setup, formatting, release packaging, and platform notes
+- [Testing](docs/testing.md) — interactive and headless MesenCE targets and
+  the headless Lua runner
+- [Libraries](docs/libs/README.md) — library documentation index
+  - [console_drv](docs/libs/console_drv.md) — console debug driver library/App
