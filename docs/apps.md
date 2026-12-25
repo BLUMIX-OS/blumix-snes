@@ -132,9 +132,10 @@ Signal value `0` is the inactive/cleared value; `ANY_VALUE` (`0xFFFF`) matches
 any non-zero value. Triggers and scanline callbacks must be listed in
 `bmx_register_triggers(bmx_trig(...), ...)` and
 `bmx_register_scanlines(bmx_scn(...), ...)`. Those registration blocks are
-required only when the App defines triggers or scanline callbacks. Scanline
-hooks are sorted automatically per session and capped by `BMX_MAX_SCANLINES`
-(16 by default).
+required only when the App defines triggers or scanline callbacks. Pass the
+trigger descriptor to `bmx_register_triggers(...)` with `bmx_trig(FUNC)`; see
+[Signals](signals.md). Scanline hooks are sorted automatically per session and
+capped by `BMX_MAX_SCANLINES` (16 by default).
 
 ## Shared signals
 

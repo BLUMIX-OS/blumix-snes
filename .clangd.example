@@ -3,9 +3,9 @@ CompileFlags:
     - -Ipvsneslib/pvsneslib/include
     - -Ipvsneslib/devkitsnes/include
     - -Ikernel/include
-    - -Ilibs/foo/include
+    - -Ilibs/console_drv/include
     - -Ilibs/terminal/include
-    - -Iexamples/foo-distro/src
+    - -Iexamples/console-headless-message/src
     - -std=gnu90
 
 ---

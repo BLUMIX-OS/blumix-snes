@@ -56,16 +56,18 @@ static void _bmx_signals_clear_all(void)
 
 static void _bmx_signals_dispatch_app(const BmxAppDesc *app, u8 current_moment)
 {
-	const BmxSignalHook *hook = app->signals != NULL ? *app->signals : NULL;
+	const BmxSignalHook *const *hooks = app->signals != NULL ? *app->signals : NULL;
+	const BmxSignalHook *hook;
 	u16 *bus = bmx_manifest.signal_bus;
 	u16 count = bmx_manifest.signal_count;
 	BmxFunc hfunc;
 
-	if (!hook)
+	if (!hooks)
 		return;
 
-	while ((hfunc = hook->func) != NULL)
+	while ((hook = *hooks) != NULL)
 	{
+		hfunc = hook->func;
 		if (hook->moment == current_moment)
 		{
 			u16 sig = hook->signal_id;
@@ -83,7 +85,7 @@ static void _bmx_signals_dispatch_app(const BmxAppDesc *app, u8 current_moment)
 				}
 			}
 		}
-		++hook;
+		++hooks;
 	}
 }
 

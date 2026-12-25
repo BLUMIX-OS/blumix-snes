@@ -11,7 +11,8 @@ PVSNESLIB_DIR := $(ROOT)/pvsneslib
 MESENCE_DIR := $(ROOT)/mesence
 PVSNESLIB_HOME ?= $(PVSNESLIB_DIR)
 MESEN ?= $(MESENCE_DIR)/Mesen
-MESENCE_TEST_TIMEOUT ?= 2147483
+# Seconds passed to MesenCE --timeout in headless test mode.
+MESENCE_TEST_TIMEOUT ?= 30
 PVSNESLIB_DEBUG ?=
 HIROM ?=
 FASTROM ?=

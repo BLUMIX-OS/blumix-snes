@@ -33,7 +33,7 @@ static const BmxFunc _bmx_fn_tick;
 static const BmxFunc _bmx_fn_prevblank;
 static const BmxFunc _bmx_fn_vblank;
 
-static const BmxSignalHook *_bmx_ptr_triggers;
+static const BmxSignalHook *const *_bmx_ptr_triggers;
 static const BmxScanlineHook *_bmx_ptr_scanlines;
 
 #define bmx_start(FUNC) \
@@ -88,13 +88,12 @@ static const BmxScanlineHook *_bmx_ptr_scanlines;
 	static const BmxScanlineHook _bmx_scn_item_##FUNC = {(LINE), {0, 0, 0}, FUNC}; \
 	void FUNC(void)
 
-#define bmx_trig(FUNC) _bmx_trig_item_##FUNC
+#define bmx_trig(FUNC) (&_bmx_trig_item_##FUNC)
 #define bmx_scn(FUNC) _bmx_scn_item_##FUNC
 
 #define bmx_register_triggers(...) \
-	static const BmxSignalHook _bmx_app_triggers_arr[] = { \
-		__VA_ARGS__, {0, 0, 0, 0, NULL, {0, 0, 0, 0, 0, 0}}}; \
-	static const BmxSignalHook *_bmx_ptr_triggers = _bmx_app_triggers_arr
+	static const BmxSignalHook *const _bmx_app_triggers_arr[] = {__VA_ARGS__, NULL}; \
+	static const BmxSignalHook *const *_bmx_ptr_triggers = _bmx_app_triggers_arr
 #define bmx_register_scanlines(...) \
 	static const BmxScanlineHook _bmx_app_scanlines_arr[] = {__VA_ARGS__, \
 								 {0, {0, 0, 0}, NULL}}; \

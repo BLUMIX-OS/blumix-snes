@@ -87,8 +87,29 @@ source exports a `BmxSystemManifest` via `<kernel_end.h>` and must not define
 `devkitblumix/snes_rules.mk` copies the kernel to `bin/kernel.obj`, copies each
 selected implemented library to `bin/libs/<name>.obj`, adds the kernel and
 selected library include directories to the compiler include path, includes
-PVSnesLib's `snes_rules`, and links the ROM. It gives each C/asm object unique
-rodata/bss section names and writes the WLA `linkfile`.
+PVSnesLib's `snes_rules`, and links the ROM. The kernel is built from the single
+`kernel/kernel.c` entry point into one `kernel.obj`, and each library is built
+into one `<name>.obj`; distro source files can produce as many objects as
+needed. The rules also rebuild the kernel object, library objects, and distro
+objects when their headers or included kernel sources change.
+
+### Custom WLA object rule
+
+The Blumix rules override PVSnesLib's `%.obj: %.asm` rule. PVSnesLib emits the
+same `.rodata` and `.bss` section names for every C file, which makes WLA
+collide when several objects are linked. Before assembling each object, the
+rule rewrites the generated `.asm` file with `sed`:
+
+- `.rodata` becomes `.rodata_<tag>` so each object has its own read-only data
+  section.
+- `.RAMSECTION ".bss" ...` becomes `.bss_<tag> ... APPENDTO ".bss"` so every
+  object's BSS is appended to one `.bss` section. WLA sizes that merged section
+  and PVSnesLib's crt0 clears the whole BSS range at startup.
+
+`<tag>` is the object path with `/`, `:`, `-`, and `.` replaced by `_`. The
+same link rule writes `[objects]` entries for the kernel, library objects,
+distro objects, and PVSnesLib objects; libraries are normal link objects and do
+not use a separate `[libraries]` section.
 
 ## Libraries
 

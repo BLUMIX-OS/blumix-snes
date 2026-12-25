@@ -182,16 +182,11 @@ be seen by a later App in the same frame/moment; if the producer is listed
 after the consumer, the consumer observes it on the next pass.
 
 Triggers and conditional scanline callbacks must be listed in the App's
-`bmx_register_triggers(...)` block. With the 816-tcc toolchain used by this
-project, pass the descriptor inline as in the example (rather than
-`bmx_trig(...)` as an array element initializer):
+`bmx_register_triggers(...)` block using `bmx_trig(FUNC)`:
 
 ```c
 /* In the same App file as the bmx_trigger declarations. */
-bmx_register_triggers(
-    {SIG_TX_DONE, 1, tick, 0, on_tx_done, {0, 0, 0, 0, 0, 0}},
-    {SIG_HUD_ACTIVE, 1, BMX_MOMENT_SCANLINE, 180, on_line_180_hud,
-     {0, 0, 0, 0, 0, 0}});
+bmx_register_triggers(bmx_trig(on_tx_done), bmx_trig(on_line_180_hud));
 ```
 
 Unconditional scanline hooks use `bmx_scanline(LINE, FUNC)` and are listed in

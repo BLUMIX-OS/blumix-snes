@@ -49,7 +49,7 @@ typedef struct
 typedef struct
 {
 	const BmxFunc *hooks[BMX_PHASE_COUNT];
-	const BmxSignalHook *const *signals;
+	const BmxSignalHook *const *const *signals;
 	const BmxScanlineHook *const *scanlines;
 } BmxAppDesc;
 

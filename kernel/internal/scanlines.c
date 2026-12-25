@@ -61,7 +61,8 @@ static void _bmx_scanlines_rebuild(void)
 	u8 count = 0;
 	const BmxAppDesc *app;
 	const BmxScanlineHook *sh;
-	const BmxSignalHook *sigh;
+	const BmxSignalHook *const *sigh;
+	const BmxSignalHook *hook;
 	BmxFunc func;
 
 	_bmx_scanline_count = 0;
@@ -92,15 +93,16 @@ static void _bmx_scanlines_rebuild(void)
 		sigh = app->signals != NULL ? *app->signals : NULL;
 		if (sigh)
 		{
-			while ((func = sigh->func) != NULL)
+			while ((hook = *sigh) != NULL)
 			{
-				if (sigh->moment == BMX_MOMENT_SCANLINE)
+				func = hook->func;
+				if (hook->moment == BMX_MOMENT_SCANLINE)
 				{
 					if (count == capacity)
 						goto queue_full;
-					q_ptr->line = sigh->line;
-					q_ptr->signal_id = sigh->signal_id;
-					q_ptr->expected_value = sigh->expected_value;
+					q_ptr->line = hook->line;
+					q_ptr->signal_id = hook->signal_id;
+					q_ptr->expected_value = hook->expected_value;
 					q_ptr->func = func;
 					++q_ptr;
 					++count;

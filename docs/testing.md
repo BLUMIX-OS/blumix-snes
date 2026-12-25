@@ -30,10 +30,12 @@ The headless command has the form:
 
 `--enableStdout` allows the Lua harness to emit the captured console output on
 standard output. `MESENCE_TEST_TIMEOUT` is passed to MesenCE's `--timeout`
-option and can be overridden in the environment or on the `make` command line;
-its default is defined by the root `Makefile`. All root run targets forward
-`BLUMIX_HOME`, `PVSNESLIB_HOME`, `PVSNESLIB_DEBUG`, `HIROM`, `FASTROM`,
-`MESEN`, and `MESENCE_TEST_TIMEOUT` to the example build.
+option in seconds and can be overridden in the environment or on the `make`
+command line; its default is `30` seconds in the root `Makefile`. All root run
+targets forward `BLUMIX_HOME`, `PVSNESLIB_HOME`, `PVSNESLIB_DEBUG`, `HIROM`,
+`FASTROM`, `MESEN`, and `MESENCE_TEST_TIMEOUT` to the example build. Windowed
+runs use `run_<example>`, which can block a terminal; use the headless target
+for automated checks.
 
 ## Headless Lua harness
 
@@ -46,9 +48,11 @@ natively:
   [`console_drv`](libs/console_drv.md)).
 - The script decodes the newline-terminated console output, prints the decoded
   message, and stops emulation with `emu.stop(0)` once a complete message line
-  has been received.
-- If no complete message line arrives, a bounded frame fallback stops emulation
-  so a headless test cannot hang indefinitely.
+  has been received, so the target exits with status `0`.
+- If no complete message line arrives within 120 frames, the script prints
+  `BLUMIX HEADLESS FAILED: no complete console line received` and calls
+  `emu.stop(1)`, so the target exits with status `1` instead of hanging or
+  reporting a false pass.
 
 To use a custom emulator binary, point `MESEN` at it, for example:
 

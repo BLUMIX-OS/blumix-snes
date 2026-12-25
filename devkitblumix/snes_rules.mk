@@ -28,6 +28,20 @@ CFLAGS += $(foreach lib,$(LIBS),-I$(BLUMIX_HOME)/libs/$(lib)/include)
 
 include $(PVSNESLIB_HOME)/devkitsnes/snes_rules
 
+# Rebuild objects when the headers or included kernel/library sources change.
+BLUMIX_HEADERS := $(wildcard $(BLUMIX_HOME)/kernel/include/*.h) \
+	$(wildcard $(BLUMIX_HOME)/kernel/include/kernel/*.h) \
+	$(foreach lib,$(LIBS),$(wildcard $(BLUMIX_HOME)/libs/$(lib)/include/*.h)) \
+	$(foreach dir,$(SRC_DIRS),$(wildcard $(dir)/*.h))
+
+$(KERNEL_SOURCE_OBJ): $(KERNEL) \
+	$(wildcard $(abspath $(dir $(KERNEL)))/internal/*.c) $(BLUMIX_HEADERS)
+$(foreach lib,$(LIBS),$(if $($(lib)_SOURCE),\
+	$(eval $(patsubst %.c,%.obj,$($(lib)_SOURCE)): $(BLUMIX_HEADERS))))
+ifneq ($(strip $(CFILES)),)
+$(CFILES:.c=.obj): $(BLUMIX_HEADERS)
+endif
+
 # PVSnesLib emits the same .rodata/.bss section names for every C file.
 # Give each object its own .rodata section to avoid WLA collisions, and append
 # every .bss section to PVSnesLib's .bss so crt0 clears the whole BSS range at

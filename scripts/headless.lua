@@ -22,12 +22,12 @@ local function flushLine()
 	end
 end
 
-local function stop()
+local function stop(exitCode)
 	if stopped then
 		return
 	end
 	stopped = true
-	emu.stop(0)
+	emu.stop(exitCode)
 end
 
 local function onConsoleWrite(address, value)
@@ -54,13 +54,14 @@ local function onEndFrame()
 
 	if stopRequested then
 		flushLine()
-		stop()
+		stop(0)
 		return
 	end
 
 	if frameCount >= MAX_FRAMES then
 		flushLine()
-		stop()
+		print("BLUMIX HEADLESS FAILED: no complete console line received")
+		stop(1)
 	end
 end
 
