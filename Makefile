@@ -1,19 +1,41 @@
 SHELL := /bin/sh
 
+ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+EXAMPLES_DIR := $(ROOT)/examples
+EXAMPLES := $(sort $(notdir $(patsubst %/Makefile,%,$(wildcard $(EXAMPLES_DIR)/*/Makefile))))
+RUN_TARGETS := $(addprefix run_,$(EXAMPLES))
+HEADLESS_TARGETS := $(addprefix run-headless_,$(EXAMPLES))
 PVSNESLIB_VERSION := 4.8.0
 MESENCE_VERSION := 2.2.1
-PVSNESLIB_DIR := $(CURDIR)/pvsneslib
-MESENCE_DIR := $(CURDIR)/mesence
-MESENCE_TEST_TIMEOUT ?= 2147483
-
+PVSNESLIB_DIR := $(ROOT)/pvsneslib
+MESENCE_DIR := $(ROOT)/mesence
+PVSNESLIB_HOME ?= $(PVSNESLIB_DIR)
+MESEN ?= $(MESENCE_DIR)/Mesen
+# Seconds passed to MesenCE --timeout in headless test mode.
+MESENCE_TEST_TIMEOUT ?= 30
+PVSNESLIB_DEBUG ?=
+HIROM ?=
+FASTROM ?=
 
 ifneq ($(wildcard $(PVSNESLIB_DIR)/devkitsnes/snes_rules),)
 PVSNESLIB_HOME := $(PVSNESLIB_DIR)
-else ifneq ($(strip $(PVSNESLIB_HOME)),)
-export PVSNESLIB_HOME
 endif
 
-.PHONY: all buildActual clean clean-setup cleanLogs cleanRom cleanBuildRes setup setup-pvsneslib setup-mesence run format format-check
+BLUMIX_HOME := $(ROOT)
+export BLUMIX_HOME PVSNESLIB_HOME PVSNESLIB_DEBUG HIROM FASTROM
+export MESEN MESENCE_TEST_TIMEOUT
+
+BLUMIX_SUBMAKE_VARS := \
+	BLUMIX_HOME="$(BLUMIX_HOME)" \
+	PVSNESLIB_HOME="$(PVSNESLIB_HOME)" \
+	PVSNESLIB_DEBUG="$(PVSNESLIB_DEBUG)" \
+	HIROM="$(if $(filter 1,$(HIROM)),1,)" \
+	FASTROM="$(if $(filter 1,$(FASTROM)),1,)" \
+	MESEN="$(MESEN)" \
+	MESENCE_TEST_TIMEOUT="$(MESENCE_TEST_TIMEOUT)"
+
+.DEFAULT_GOAL := all
+.PHONY: all build clean clean-setup setup setup-pvsneslib setup-mesence $(RUN_TARGETS) $(HEADLESS_TARGETS) format format-check
 
 setup: setup-pvsneslib setup-mesence
 
@@ -23,7 +45,7 @@ setup-pvsneslib:
 	@set -eu; archive="$$(mktemp)"; trap 'rm -f "$$archive"' EXIT; \
 	  curl --disable -fL --retry 10 --retry-all-errors --retry-delay 5 \
 	    "https://github.com/alekmaul/pvsneslib/releases/download/$(PVSNESLIB_VERSION)/pvsneslib_480_64b_linux_release.zip" -o "$$archive"; \
-	  unzip -oq "$$archive" -d "$(CURDIR)"; \
+	  unzip -oq "$$archive" -d "$(ROOT)"; \
 	  test -f "$(PVSNESLIB_DIR)/devkitsnes/snes_rules"
 
 setup-mesence:
@@ -41,51 +63,68 @@ setup-mesence:
 	  unzip -oq "$$archive" -d "$(MESENCE_DIR)"; \
 	  test -f "$(MESENCE_DIR)/Mesen"; chmod +x "$(MESENCE_DIR)/Mesen"
 
+all: build
 
-SETUP_ONLY_GOALS := setup setup-pvsneslib setup-mesence clean-setup format format-check
-NEEDS_BUILD := $(if $(filter-out $(SETUP_ONLY_GOALS),$(if $(MAKECMDGOALS),$(MAKECMDGOALS),all)),yes,)
-ifneq ($(NEEDS_BUILD),)
-ifeq ($(strip $(PVSNESLIB_HOME)),)
-$(error PVSnesLib not found. Run 'make setup-pvsneslib' or set PVSNESLIB_HOME)
-endif
-export PVSNESLIB_HOME
+build:
+	@set -eu; \
+	for example in $(EXAMPLES); do \
+		echo "Building example $$example ..."; \
+		$(MAKE) -C "$(EXAMPLES_DIR)/$$example" $(BLUMIX_SUBMAKE_VARS) all; \
+	done
 
-export ROMNAME := blumix
-
-export ROMTITLE := BLUMIX TERMINAL
-export CARTRIDGETYPE := 01
-export ROMSIZE := 08
-export ROMBANKS := 08
-export SRAMSIZE := 00
-export COUNTRY := 10
-export LICENSEECODE := 00
-export VERSION := 00
-include $(PVSNESLIB_HOME)/devkitsnes/snes_rules
-
-all: buildActual
-buildActual: $(OBJS) $(ROMNAME).sfc
-
-run-headless: all
-	@if [ ! -x "$(MESENCE_DIR)/Mesen" ]; then echo "MesenCE not found. Run 'make setup-mesence'" >&2; exit 1; fi
-	@echo "Running headless. Press Ctrl+C to stop."
-	@"$(MESENCE_DIR)/Mesen" --testRunner --enableStdout --timeout=$(MESENCE_TEST_TIMEOUT) scripts/run/run.lua "$(ROMNAME).sfc"
-
-run: all
-	@if [ ! -x "$(MESENCE_DIR)/Mesen" ]; then echo "MesenCE not found. Run 'make setup-mesence'" >&2; exit 1; fi
-	@echo "Running window-mode. Press Ctrl+C to stop."
-	@"$(MESENCE_DIR)/Mesen" "$(ROMNAME).sfc"
-
-endif
-
-clean: cleanBuildRes cleanRom cleanLogs
+clean:
+	@set -eu; \
+	for example in $(EXAMPLES); do \
+		$(MAKE) -C "$(EXAMPLES_DIR)/$$example" $(BLUMIX_SUBMAKE_VARS) clean; \
+	done
 
 clean-setup:
 	rm -rf "$(PVSNESLIB_DIR)" "$(MESENCE_DIR)"
 
+$(RUN_TARGETS): run_%:
+	@set -eu; \
+	example="$(EXAMPLES_DIR)/$*"; \
+	$(MAKE) -C "$$example" $(BLUMIX_SUBMAKE_VARS) all
+	@set -eu; \
+	if [ ! -x "$(MESEN)" ]; then \
+		echo "MesenCE not found. Run 'make setup-mesence' or set MESEN" >&2; \
+		exit 1; \
+	fi; \
+	rom="$$(find "$(EXAMPLES_DIR)/$*" -maxdepth 1 -type f -name '*.sfc' -print -quit)"; \
+	if [ -z "$$rom" ]; then \
+		echo "No .sfc ROM found for example '$*'" >&2; \
+		exit 1; \
+	fi; \
+	echo "Running example $* in MesenCE ..."; \
+	cd "$(ROOT)"; \
+	"$(MESEN)" "$$rom"
+
+$(HEADLESS_TARGETS): run-headless_%:
+	@set -eu; \
+	example="$(EXAMPLES_DIR)/$*"; \
+	$(MAKE) -C "$$example" $(BLUMIX_SUBMAKE_VARS) all
+	@set -eu; \
+	if [ ! -x "$(MESEN)" ]; then \
+		echo "MesenCE not found. Run 'make setup-mesence' or set MESEN" >&2; \
+		exit 1; \
+	fi; \
+	if [ ! -f "$(ROOT)/scripts/headless.lua" ]; then \
+		echo "Headless script not found: $(ROOT)/scripts/headless.lua" >&2; \
+		exit 1; \
+	fi; \
+	rom="$$(find "$(EXAMPLES_DIR)/$*" -maxdepth 1 -type f -name '*.sfc' -print -quit)"; \
+	if [ -z "$$rom" ]; then \
+		echo "No .sfc ROM found for example '$*'" >&2; \
+		exit 1; \
+	fi; \
+	echo "Running example $* headless in MesenCE ..."; \
+	cd "$(ROOT)"; \
+	"$(MESEN)" --testRunner --enableStdout --timeout=$(MESENCE_TEST_TIMEOUT) scripts/headless.lua "$$rom"
+
 format:
-	cmake -S . -B .cmake-format
-	cmake --build .cmake-format --target clang-format
+	cmake -S "$(ROOT)" -B "$(ROOT)/.cmake-format"
+	cmake --build "$(ROOT)/.cmake-format" --target clang-format
 
 format-check:
-	cmake -S . -B .cmake-format
-	cmake --build .cmake-format --target clang-format-check
+	cmake -S "$(ROOT)" -B "$(ROOT)/.cmake-format"
+	cmake --build "$(ROOT)/.cmake-format" --target clang-format-check

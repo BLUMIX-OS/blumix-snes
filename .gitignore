@@ -8,6 +8,11 @@ mesence/
 *.linkfile
 linkfile*
 hdr.asm
+**/hdr.asm
 *.symfull
 .clangd
 *.ps
+*.asp
+.vscode
+bin/
+**/bin/

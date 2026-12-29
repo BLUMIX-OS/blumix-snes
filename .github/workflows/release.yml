@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    name: Build and publish ROM
+    name: Build and publish kernel libraries
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -20,8 +20,11 @@ jobs:
       - name: Install PVSnesLib
         run: make setup-pvsneslib
 
-      - name: Build ROM
+      - name: Build kernel and example distro
         run: make
+
+      - name: Package kernel and libraries
+        run: tar -czf libs.tar.gz -C examples/console-headless-message/bin kernel.obj libs
 
       - name: Publish release
         uses: softprops/action-gh-release@v3
@@ -29,5 +32,5 @@ jobs:
           name: ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
           generate_release_notes: true
-          files: blumix.sfc
+          files: libs.tar.gz
           fail_on_unmatched_files: true
